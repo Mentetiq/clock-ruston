@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Ruston Clock — Rust · Leptos · WebAssembly</title>
+    <link rel="stylesheet" href="./crates/clock-app/src/ui/style.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        --accent: #ffa476;
+        --glass: rgba(33, 30, 40, 0.77);
+        --text: #ffffff;
+        --muted: #c5c1cb;
+        --border: #ffffff25;
+        --soft: #ffffff10;
+        --hover: #ffffff22;
+        --shade: #0e0e172b;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 18px 16px 24px;
+        color: var(--text);
+        font:
+          14px/1.4 Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          Arial,
+          sans-serif;
+        background:
+          radial-gradient(900px 560px at 82% 12%, #ffb37b 0%, transparent 58%),
+          radial-gradient(800px 620px at 8% 88%, #6f5d86 0%, transparent 62%),
+          linear-gradient(150deg, #2c2538 0%, #1a1622 62%, #211b2c 100%);
+        background-attachment: fixed;
+      }
+
+      body.demo-light {
+        --glass: #fff7f1d9;
+        --text: #302637;
+        --muted: #665e6b;
+        --border: #39233222;
+        --soft: #684a7910;
+        --hover: #62495922;
+        --shade: #ffffff70;
+        background:
+          radial-gradient(900px 560px at 82% 12%, #fff1dd 0%, transparent 58%),
+          radial-gradient(800px 620px at 8% 88%, #d7c2dc 0%, transparent 62%),
+          linear-gradient(150deg, #f5ece7 0%, #e8dce8 100%);
+      }
+
+      .demo-head {
+        width: min(740px, 96vw);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+      }
+
+      .demo-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+      }
+
+      .demo-title svg {
+        width: 22px;
+        height: 22px;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .demo-title b {
+        font-size: 16px;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+
+      .demo-title small {
+        font-size: 11.5px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .demo-controls {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+
+      .demo-controls select,
+      .demo-controls button {
+        height: 32px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--shade);
+        color: var(--text);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background 0.16s,
+          border-color 0.16s;
+      }
+
+      .demo-controls select {
+        padding: 0 8px;
+        max-width: 140px;
+      }
+
+      .demo-controls button {
+        padding: 0 11px;
+      }
+
+      .demo-controls button:hover,
+      .demo-controls select:hover {
+        background: var(--hover);
+      }
+
+      .demo-accent {
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition:
+          transform 0.16s,
+          box-shadow 0.16s;
+      }
+
+      .demo-accent:hover {
+        transform: scale(1.08);
+      }
+
+      .demo-accent[aria-pressed="true"] {
+        box-shadow:
+          0 0 0 2px var(--text),
+          0 0 0 4px var(--accent);
+      }
+
+      .demo-window {
+        position: relative;
+        width: min(740px, 96vw);
+        height: min(540px, calc(100dvh - 132px));
+        min-height: 410px;
+        display: flex;
+        border-radius: 21px;
+        overflow: hidden;
+        background: color-mix(in srgb, var(--glass) 83%, #171521 17%);
+        border: 1px solid var(--border);
+        box-shadow:
+          0 28px 80px rgba(8, 6, 23, 0.42),
+          0 4px 16px rgba(9, 9, 25, 0.16);
+      }
+
+      body.demo-light .demo-window {
+        background: #fffaf2ed;
+      }
+
+      .demo-error {
+        margin: auto;
+        max-width: 390px;
+        padding: 24px;
+        text-align: center;
+        color: var(--muted);
+        line-height: 1.5;
+        font-size: 13px;
+      }
+
+      .demo-error b {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--text);
+        font-size: 15px;
+      }
+
+      @media (max-width: 520px) {
+        body {
+          justify-content: flex-start;
+          padding-top: 16px;
+        }
+
+        .demo-title small {
+          display: none;
+        }
+
+        .demo-window {
+          height: min(540px, calc(100dvh - 150px));
+          min-height: 380px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .demo-accent,
+        .demo-controls button,
+        .demo-controls select {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="demo-head">
+      <div class="demo-title">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <b>Ruston Clock</b>
+        <small>Rust · Leptos · WebAssembly</small>
+      </div>
+      <div class="demo-controls">
+        <select id="locale" aria-label="Language / Язык">
+          <option value="ru">Русский</option>
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="pt-BR">Português (Brasil)</option>
+          <option value="pl">Polski</option>
+          <option value="tr">Türkçe</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="ja-JP">日本語</option>
+          <option value="ar">العربية</option>
+        </select>
+        <button type="button" id="theme" aria-pressed="false">Light theme</button>
+        <button type="button" class="demo-accent" data-accent="#ffa476" aria-label="Coral accent" aria-pressed="true" style="background: #ffa476"></button>
+        <button type="button" class="demo-accent" data-accent="#72d9ff" aria-label="Cyan accent" aria-pressed="false" style="background: #72d9ff"></button>
+        <button type="button" class="demo-accent" data-accent="#d7a1ff" aria-label="Lilac accent" aria-pressed="false" style="background: #d7a1ff"></button>
+      </div>
+    </header>
+    <div class="demo-window">
+      <div id="clock" class="clk-host"></div>
+    </div>
+
+    <script type="module">
+      import init, {
+        mount_clock,
+        set_clock_locale,
+        start_clock_runtime,
+      } from "./src/clock-wasm/clock.js";
+
+      const select = document.querySelector("#locale");
+      const themeButton = document.querySelector("#theme");
+      const accentButtons = [...document.querySelectorAll(".demo-accent")];
+      const host = document.querySelector("#clock");
+      let booted = false;
+      // Keep the wasm-bindgen ClockView reachable: dropping/finalizing it
+      // intentionally unmounts the Leptos view (see mount_clock docs).
+      let clockView = null;
+
+      const SUPPORTED = new Set([
+        "ru", "en", "de", "fr", "es", "pt-BR", "pl", "tr", "zh-CN", "ja-JP", "ar",
+      ]);
+
+      function systemLocale() {
+        const tags = navigator.languages?.length
+          ? navigator.languages
+          : [navigator.language || "en"];
+        for (const tag of tags) {
+          const base = String(tag).toLowerCase().replace("_", "-").split("-")[0];
+          const match = {
+            ru: "ru", en: "en", de: "de", fr: "fr", es: "es", pt: "pt-BR",
+            pl: "pl", tr: "tr", zh: "zh-CN", ja: "ja-JP", ar: "ar",
+          }[base];
+          if (match && SUPPORTED.has(match)) return match;
+        }
+        return "en";
+      }
+
+      function applyDirection(code) {
+        document.documentElement.lang = code;
+        document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+      }
+
+      function showBootError() {
+        host.replaceChildren();
+        const box = document.createElement("div");
+        box.className = "demo-error";
+        const title = document.createElement("b");
+        title.textContent = "Could not start the WebAssembly module";
+        const text = document.createElement("span");
+        text.textContent =
+          "Serve this folder over HTTP (for example: python -m http.server 8080) and reload the page.";
+        box.append(title, text);
+        host.append(box);
+      }
+
+      select.value = systemLocale();
+      applyDirection(select.value);
+
+      select.addEventListener("change", () => {
+        applyDirection(select.value);
+        if (booted) set_clock_locale(select.value);
+      });
+
+      themeButton.addEventListener("click", () => {
+        const light = document.body.classList.toggle("demo-light");
+        themeButton.textContent = light ? "Dark theme" : "Light theme";
+        themeButton.setAttribute("aria-pressed", String(light));
+      });
+
+      for (const button of accentButtons) {
+        button.addEventListener("click", () => {
+          document.body.style.setProperty("--accent", button.dataset.accent);
+          for (const other of accentButtons) {
+            other.setAttribute("aria-pressed", String(other === button));
+          }
+        });
+      }
+
+      try {
+        // Fetch the module explicitly so static servers with strict MIME or
+        // HTTP/1.0 behaviour work just as well as streaming hosts.
+        const wasmUrl = new URL("./src/clock-wasm/clock_bg.wasm", import.meta.url);
+        const wasmResponse = await fetch(wasmUrl);
+        if (!wasmResponse.ok) throw new Error(`clock_bg.wasm: HTTP ${wasmResponse.status}`);
+        await init({ module_or_path: await wasmResponse.arrayBuffer() });
+        start_clock_runtime(select.value);
+        booted = true;
+        clockView = mount_clock(host);
+        // Also anchor it on window: a module-level binding that is never read
+        // again may be collected by the JS engine, and dropping ClockView
+        // intentionally unmounts the Leptos view.
+        window.rustonClockView = clockView;
+      } catch (error) {
+        console.error(error);
+        showBootError();
+      }
+    </script>
+  </body>
+</html>

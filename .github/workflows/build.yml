@@ -1,0 +1,67 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux-x64
+          - os: windows-latest
+            name: windows-x64
+          - os: macos-latest
+            name: macos-arm64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy -p rustonos-clock-core -p rustonos-clock-app --all-targets -- -D warnings
+      - name: Test core
+        run: cargo test -p rustonos-clock-core
+      - name: Test app
+        run: cargo test -p rustonos-clock-app --lib
+      - name: Build WASM
+        run: cargo build -p rustonos-clock-app --target wasm32-unknown-unknown --release
+      - name: Package demo (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item index.html,README.md,README.ru.md,LICENSE -Destination out/
+          New-Item -ItemType Directory -Force out/crates/clock-app/src/ui | Out-Null
+          Copy-Item crates/clock-app/src/ui/style.css out/crates/clock-app/src/ui/style.css
+          New-Item -ItemType Directory -Force out/src/clock-wasm | Out-Null
+          Copy-Item src/clock-wasm/clock.js,src/clock-wasm/clock.d.ts,src/clock-wasm/clock_bg.wasm out/src/clock-wasm/
+          Compress-Archive -Path out/* -DestinationPath "ruston-clock-0.1.0-${{ matrix.name }}.zip"
+      - name: Package demo (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          mkdir -p out/crates/clock-app/src/ui out/src/clock-wasm
+          cp index.html README.md README.ru.md LICENSE out/
+          cp crates/clock-app/src/ui/style.css out/crates/clock-app/src/ui/
+          cp src/clock-wasm/clock.js src/clock-wasm/clock.d.ts src/clock-wasm/clock_bg.wasm out/src/clock-wasm/
+          tar -czf "ruston-clock-0.1.0-${{ matrix.name }}.tar.gz" -C out .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ruston-clock-${{ matrix.name }}
+          path: |
+            ruston-clock-*.zip
+            ruston-clock-*.tar.gz

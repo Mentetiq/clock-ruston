@@ -1,0 +1,11 @@
+{
+  "name": "ruston-clock",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ruston Clock — a clock, timer, stopwatch and alarms app written in Rust (Leptos + WebAssembly)",
+  "license": "MIT",
+  "scripts": {
+    "build:clock": "node scripts/build-clock.mjs"
+  }
+}

@@ -1,0 +1,1790 @@
+/* RustonOS Clock — scoped under .clk-app, inherits the shell's theme tokens. */
+
+.clk-host {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+
+.clk-app {
+  --clk-accent: var(--accent, #ffa476);
+  --clk-dim: var(--muted, #c5c1cb);
+  --clk-line: var(--border, #ffffff25);
+  --clk-card: color-mix(in srgb, var(--text, #fff) 5%, transparent);
+  --clk-card-strong: color-mix(in srgb, var(--text, #fff) 8.5%, transparent);
+  --clk-ink-on-accent: #211c2b;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 22px 20px;
+  overflow: hidden;
+  color: var(--text, #fff);
+  container-type: inline-size;
+  container-name: clk;
+}
+
+.clk-app *,
+.clk-app *::before,
+.clk-app *::after {
+  box-sizing: border-box;
+}
+
+/* Zero-specificity reset so component classes below can style buttons freely. */
+:where(.clk-app) :where(button) {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+}
+
+:where(.clk-app) :where(button:disabled) {
+  cursor: default;
+}
+
+.clk-app button:focus-visible,
+.clk-app input:focus-visible {
+  outline: 2px solid var(--clk-accent);
+  outline-offset: 2px;
+}
+
+.clk-app input {
+  font: inherit;
+  color: inherit;
+  outline: none;
+}
+
+.clk-app input::placeholder {
+  color: var(--clk-dim);
+  opacity: 0.72;
+}
+
+.clk-app svg {
+  flex-shrink: 0;
+}
+
+.clk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Top bar & tabs ---------- */
+
+.clk-topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clk-tabs {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--shade, rgba(0, 0, 0, 0.16));
+  border: 1px solid var(--clk-line);
+}
+
+.clk-settings-btn {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  color: var(--clk-dim);
+  background: var(--shade, rgba(0, 0, 0, 0.16));
+  border: 1px solid var(--clk-line);
+  transition:
+    background 0.16s,
+    color 0.16s,
+    border-color 0.16s;
+}
+
+.clk-settings-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.clk-settings-btn:hover {
+  color: var(--text, #fff);
+  background: var(--clk-card-strong);
+  border-color: color-mix(in srgb, var(--clk-accent) 36%, transparent);
+}
+
+.clk-settings-btn[aria-expanded="true"] {
+  color: var(--clk-accent);
+  background: color-mix(in srgb, var(--clk-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--clk-accent) 45%, transparent);
+}
+
+.clk-tab {
+  height: 36px;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 8px;
+  border-radius: 12px;
+  color: var(--clk-dim);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    box-shadow 0.16s;
+}
+
+.clk-tab svg {
+  width: 16px;
+  height: 16px;
+}
+
+.clk-tab:hover {
+  color: var(--text, #fff);
+  background: var(--soft, rgba(255, 255, 255, 0.06));
+}
+
+.clk-tab.is-active {
+  color: var(--clk-ink-on-accent);
+  background: var(--clk-accent);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--clk-accent) 28%, transparent);
+}
+
+.clk-tab.is-active:hover {
+  color: var(--clk-ink-on-accent);
+  background: var(--clk-accent);
+}
+
+.clk-tab:active {
+  transform: none;
+}
+
+/* ---------- Body & shared controls ---------- */
+
+.clk-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.clk-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  animation: clk-fade-in 0.18s ease-out;
+}
+
+.clk-btn {
+  height: 42px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 13px;
+  border: 1px solid var(--clk-line);
+  background: var(--clk-card);
+  color: var(--text, #fff);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.16s,
+    filter 0.16s,
+    opacity 0.16s;
+}
+
+.clk-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.clk-btn:hover:not(:disabled) {
+  background: var(--clk-card-strong);
+}
+
+.clk-btn:disabled {
+  opacity: 0.38;
+  box-shadow: none;
+}
+
+.clk-btn-primary {
+  color: var(--clk-ink-on-accent);
+  background: var(--clk-accent);
+  border-color: transparent;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--clk-accent) 26%, transparent);
+}
+
+.clk-btn-primary:hover:not(:disabled) {
+  background: var(--clk-accent);
+  filter: brightness(1.06);
+}
+
+.clk-btn-wide {
+  min-width: 132px;
+}
+
+.clk-btn-ghost {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--clk-dim);
+  flex-shrink: 0;
+}
+
+.clk-btn-ghost:hover:not(:disabled) {
+  background: var(--hover, rgba(255, 255, 255, 0.13));
+  color: var(--text, #fff);
+}
+
+.clk-controls {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.clk-eyebrow {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--clk-dim);
+}
+
+/* ---------- Clock tab ---------- */
+
+.clk-clock {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.82fr) minmax(0, 1.18fr);
+  align-items: center;
+  gap: clamp(18px, 5vw, 54px);
+  padding: 4px clamp(8px, 3.5vw, 34px);
+}
+
+.clk-dial-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.clk-dial {
+  width: clamp(148px, 30vh, 236px);
+  max-width: 100%;
+  aspect-ratio: 1;
+  overflow: visible;
+  filter: drop-shadow(0 16px 28px rgba(10, 8, 23, 0.2));
+}
+
+.clk-dial-ring {
+  fill: color-mix(in srgb, var(--text, #fff) 4%, transparent);
+  stroke: color-mix(in srgb, var(--text, #fff) 11%, transparent);
+  stroke-width: 1.5;
+}
+
+.clk-tick {
+  stroke: var(--text, #fff);
+  stroke-opacity: 0.22;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.clk-tick-major {
+  stroke-opacity: 0.6;
+  stroke-width: 2.6;
+}
+
+.clk-hand {
+  stroke: var(--text, #fff);
+  stroke-linecap: round;
+}
+
+.clk-hand-hour {
+  stroke-width: 5.5;
+}
+
+.clk-hand-minute {
+  stroke-width: 3.6;
+  stroke-opacity: 0.9;
+}
+
+.clk-hand-second {
+  stroke: var(--clk-accent);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--clk-accent) 55%, transparent));
+}
+
+.clk-hand-pin {
+  fill: var(--text, #fff);
+}
+
+.clk-hand-cap {
+  fill: var(--clk-accent);
+}
+
+.clk-clock-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.clk-digital {
+  display: flex;
+  align-items: baseline;
+  font-size: clamp(46px, 9.2vh, 68px);
+  font-weight: 650;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clk-seconds {
+  margin-left: 0.14em;
+  font-size: 0.5em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--clk-accent);
+}
+
+.clk-date {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--clk-dim);
+  overflow-wrap: anywhere;
+}
+
+.clk-clock-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.clk-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--clk-card);
+  border: 1px solid var(--clk-line);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--clk-dim);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Timer tab ---------- */
+
+.clk-timer {
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 2px 0;
+  overflow: auto;
+}
+
+.clk-ring {
+  position: relative;
+  flex-shrink: 0;
+  width: clamp(146px, 28vh, 206px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.clk-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.clk-ring-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text, #fff) 9%, transparent);
+  stroke-width: 8.5;
+}
+
+.clk-ring-bar {
+  fill: none;
+  stroke: var(--clk-accent);
+  stroke-width: 8.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--clk-accent) 42%, transparent));
+}
+
+.clk-ring-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0 16px;
+  text-align: center;
+}
+
+.clk-timer-time {
+  font-size: clamp(28px, 6vh, 42px);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clk-timer-mode {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--clk-dim);
+}
+
+.clk-timer-editor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+
+.clk-time-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+}
+
+.clk-time-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.clk-time-field > span {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--clk-dim);
+}
+
+.clk-time-sep {
+  padding-top: 8px;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1;
+  color: var(--clk-dim);
+}
+
+.clk-time-input {
+  width: 64px;
+  height: 42px;
+  padding: 0 4px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  background: var(--shade, rgba(0, 0, 0, 0.14));
+  border: 1px solid var(--clk-line);
+  border-radius: 12px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+
+.clk-time-input::-webkit-inner-spin-button,
+.clk-time-input::-webkit-outer-spin-button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.clk-time-input:focus-visible {
+  border-color: var(--clk-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clk-accent) 20%, transparent);
+}
+
+.clk-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.clk-preset {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--clk-card);
+  color: var(--clk-dim);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    border-color 0.16s;
+}
+
+.clk-preset:hover {
+  color: var(--text, #fff);
+  background: var(--clk-card-strong);
+}
+
+.clk-preset[aria-pressed="true"] {
+  color: var(--clk-accent);
+  border-color: color-mix(in srgb, var(--clk-accent) 52%, transparent);
+  background: color-mix(in srgb, var(--clk-accent) 13%, transparent);
+}
+
+/* ---------- Stopwatch tab ---------- */
+
+.clk-stopwatch {
+  align-items: center;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.clk-stopwatch-display {
+  flex-shrink: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  padding: 4px 0 0;
+  font-size: clamp(46px, 10.5vh, 74px);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clk-sw-frac {
+  font-size: 0.52em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--clk-accent);
+}
+
+.clk-laps,
+.clk-laps-empty {
+  width: 100%;
+  max-width: 560px;
+  flex: 1;
+  min-height: 0;
+}
+
+.clk-laps {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-block: 2px;
+  padding-inline-end: 4px;
+}
+
+.clk-laps-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 26px 18px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--clk-dim);
+}
+
+.clk-lap {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: minmax(74px, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 14px;
+  border-radius: 13px;
+  background: var(--clk-card);
+  border: 1px solid transparent;
+  font-variant-numeric: tabular-nums;
+  animation: clk-lap-in 0.18s ease-out;
+}
+
+.clk-lap-best {
+  border-color: color-mix(in srgb, var(--clk-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--clk-accent) 7%, transparent);
+}
+
+.clk-lap-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--clk-dim);
+  white-space: nowrap;
+}
+
+.clk-lap-badge {
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: var(--clk-accent);
+  background: color-mix(in srgb, var(--clk-accent) 16%, transparent);
+}
+
+.clk-lap-badge-slow {
+  color: var(--clk-dim);
+  background: color-mix(in srgb, var(--text, #fff) 9%, transparent);
+}
+
+.clk-lap-split {
+  font-size: 16px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.clk-lap-total {
+  min-width: 82px;
+  text-align: end;
+  font-size: 13px;
+  color: var(--clk-dim);
+  white-space: nowrap;
+}
+
+/* ---------- Alarms tab ---------- */
+
+.clk-alarms {
+  gap: 10px;
+  overflow: hidden;
+}
+
+.clk-alarm-top {
+  flex-shrink: 0;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.clk-next {
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--clk-dim);
+  overflow-wrap: anywhere;
+}
+
+.clk-add-btn {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 11px;
+  color: var(--clk-ink-on-accent);
+  background: var(--clk-accent);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--clk-accent) 24%, transparent);
+  transition: filter 0.16s;
+}
+
+.clk-add-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.clk-add-btn:hover {
+  filter: brightness(1.06);
+}
+
+.clk-alarms-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-inline-end: 4px;
+}
+
+.clk-alarm {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 12px;
+  padding-inline: 16px 12px;
+  border-radius: 16px;
+  background: var(--clk-card);
+  border: 1px solid var(--clk-line);
+  transition:
+    background 0.16s,
+    border-color 0.16s;
+}
+
+.clk-alarm:hover {
+  background: var(--clk-card-strong);
+}
+
+.clk-alarm-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0;
+  text-align: start;
+  background: transparent;
+  border-radius: 8px;
+}
+
+.clk-alarm-main:active {
+  transform: none;
+}
+
+.clk-alarm-time {
+  flex-shrink: 0;
+  font-size: 30px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.16s;
+}
+
+.clk-alarm-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.clk-alarm-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.16s;
+}
+
+.clk-alarm-sub {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--clk-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clk-alarm.is-off .clk-alarm-time,
+.clk-alarm.is-off .clk-alarm-label {
+  opacity: 0.45;
+}
+
+.clk-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text, #fff) 17%, transparent);
+  transition: background 0.18s;
+}
+
+.clk-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.24);
+  transition:
+    transform 0.18s ease,
+    background 0.18s;
+}
+
+.clk-switch[aria-checked="true"] {
+  background: var(--clk-accent);
+}
+
+.clk-switch[aria-checked="true"]::after {
+  transform: translateX(18px);
+  background: var(--clk-ink-on-accent);
+}
+
+.clk-alarm-delete {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--clk-dim);
+  transition:
+    background 0.16s,
+    color 0.16s;
+}
+
+.clk-alarm-delete svg {
+  width: 16px;
+  height: 16px;
+}
+
+.clk-alarm-delete:hover {
+  color: #ff8f8f;
+  background: color-mix(in srgb, #ff6b6b 14%, transparent);
+}
+
+.clk-empty {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 20px 22px;
+  text-align: center;
+  color: var(--clk-dim);
+}
+
+.clk-empty-icon {
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+  border-radius: 20px;
+  color: var(--clk-accent);
+  background: color-mix(in srgb, var(--clk-accent) 14%, transparent);
+}
+
+.clk-empty-icon svg {
+  width: 29px;
+  height: 29px;
+}
+
+.clk-empty h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text, #fff);
+}
+
+.clk-empty p {
+  margin: 0 0 6px;
+  max-width: 330px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ---------- Missed banner ---------- */
+
+.clk-banner {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 13px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--clk-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--clk-accent) 30%, transparent);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.clk-banner > svg {
+  width: 17px;
+  height: 17px;
+  color: var(--clk-accent);
+}
+
+.clk-banner-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.clk-banner-close {
+  width: 28px;
+  height: 28px;
+}
+
+.clk-banner-close svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- Overlays: alarm editor and ring ---------- */
+
+.clk-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: color-mix(in srgb, #14111f 58%, transparent);
+  backdrop-filter: blur(9px);
+  animation: clk-fade-in 0.16s ease-out;
+}
+
+.clk-dialog {
+  width: min(430px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin: 0;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--glass, rgba(33, 30, 40, 0.86));
+  border: 1px solid var(--clk-line);
+  box-shadow:
+    0 24px 60px rgba(6, 5, 18, 0.45),
+    inset 0 1px rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(26px) saturate(125%);
+  animation: clk-dialog-in 0.18s ease-out;
+}
+
+.clk-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.clk-dialog-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.clk-time-edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.clk-time-edit input {
+  width: 82px;
+  height: 56px;
+  padding: 0 6px;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  background: var(--shade, rgba(0, 0, 0, 0.14));
+  border: 1px solid var(--clk-line);
+  border-radius: 14px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.clk-time-edit input::-webkit-inner-spin-button,
+.clk-time-edit input::-webkit-outer-spin-button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.clk-time-colon {
+  font-size: 30px;
+  font-weight: 650;
+  color: var(--clk-dim);
+}
+
+.clk-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.clk-form-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--clk-dim);
+}
+
+.clk-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  font-size: 14px;
+  background: var(--shade, rgba(0, 0, 0, 0.14));
+  border: 1px solid var(--clk-line);
+  border-radius: 12px;
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+
+.clk-input:focus-visible,
+.clk-time-edit input:focus-visible {
+  border-color: var(--clk-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clk-accent) 20%, transparent);
+}
+
+.clk-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--shade, rgba(0, 0, 0, 0.14));
+  border: 1px solid var(--clk-line);
+}
+
+.clk-seg button {
+  height: 32px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--clk-dim);
+  transition:
+    background 0.16s,
+    color 0.16s;
+}
+
+.clk-seg button:hover {
+  color: var(--text, #fff);
+}
+
+.clk-seg button[aria-pressed="true"] {
+  color: var(--text, #fff);
+  background: color-mix(in srgb, var(--clk-accent) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--clk-accent) 45%, transparent);
+}
+
+.clk-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.clk-day {
+  height: 36px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--clk-dim);
+  background: var(--clk-card) !important;
+  border: 1px solid transparent !important;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    box-shadow 0.16s;
+}
+
+.clk-day:hover {
+  color: var(--text, #fff);
+  background: var(--clk-card-strong) !important;
+}
+
+.clk-day[aria-pressed="true"] {
+  color: var(--clk-ink-on-accent);
+  background: var(--clk-accent) !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--clk-accent) 26%, transparent);
+}
+
+.clk-day[aria-pressed="true"]:hover {
+  color: var(--clk-ink-on-accent);
+  background: var(--clk-accent) !important;
+}
+
+.clk-form-error {
+  margin: -2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #ff9d9d;
+}
+
+.clk-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.clk-settings-backdrop {
+  z-index: 25;
+}
+
+/* ---------- Time settings: time zone picker ---------- */
+
+.clk-zone-dialog {
+  width: min(500px, 100%);
+  height: min(620px, 100%);
+  overflow: hidden;
+  gap: 8px;
+  padding: 16px 18px;
+}
+
+.clk-zone-hint {
+  flex-shrink: 0;
+  margin: -3px 2px 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--clk-dim);
+}
+
+.clk-zone-system {
+  background: color-mix(in srgb, var(--clk-accent) 5%, var(--clk-card));
+}
+
+.clk-zone-footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.clk-zone-footer-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.clk-zone-footer-name {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clk-zone-footer-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--clk-dim);
+}
+
+.clk-zone-footer-meta .clk-chip {
+  padding: 2px 7px;
+  font-size: 10px;
+  background: color-mix(in srgb, var(--text, #fff) 7%, transparent);
+  border-color: transparent;
+}
+
+.clk-zone-footer > .clk-btn {
+  flex-shrink: 0;
+  min-width: 116px;
+}
+
+.clk-zone-row {
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 9px;
+  padding-inline: 12px 10px;
+  border-radius: 13px;
+  background: var(--clk-card);
+  border: 1px solid transparent;
+  color: var(--text, #fff);
+  text-align: start;
+  transition:
+    background 0.16s,
+    border-color 0.16s;
+}
+
+.clk-zone-row:hover {
+  background: var(--clk-card-strong);
+}
+
+.clk-zone-row[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--clk-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--clk-accent) 42%, transparent);
+}
+
+.clk-zone-row:active {
+  transform: none;
+}
+
+.clk-zone-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.clk-zone-city {
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clk-zone-country {
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--clk-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clk-zone-row-side {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clk-zone-offset {
+  display: inline-block;
+  min-width: 68px;
+  padding: 3px 6px;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0;
+  background: color-mix(in srgb, var(--text, #fff) 7%, transparent);
+  border-color: transparent;
+}
+
+.clk-zone-time {
+  min-width: 42px;
+  text-align: end;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clk-zone-check {
+  flex-shrink: 0;
+  width: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--clk-accent);
+}
+
+.clk-zone-check svg {
+  width: 16px;
+  height: 16px;
+}
+
+.clk-zone-search {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 11px;
+  border-radius: 12px;
+  background: var(--shade, rgba(0, 0, 0, 0.14));
+  border: 1px solid var(--clk-line);
+  color: var(--clk-dim);
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+
+.clk-zone-search:focus-within {
+  border-color: var(--clk-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clk-accent) 20%, transparent);
+}
+
+.clk-zone-search > svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.clk-zone-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13.5px;
+  color: var(--text, #fff);
+}
+
+.clk-zone-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.clk-zone-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-inline-end: 4px;
+  padding-bottom: 2px;
+}
+
+.clk-zone-empty {
+  padding: 22px 12px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--clk-dim);
+}
+
+.clk-ringing-backdrop {
+  z-index: 30;
+  background: color-mix(in srgb, #14111f 80%, transparent);
+  backdrop-filter: blur(20px) saturate(115%);
+}
+
+.clk-ringing {
+  width: min(360px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.clk-ringing-halo {
+  position: relative;
+  width: 106px;
+  height: 106px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+}
+
+.clk-ringing-halo::before,
+.clk-ringing-halo::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--clk-accent) 62%, transparent);
+  animation: clk-ring-pulse 2.1s ease-out infinite;
+}
+
+.clk-ringing-halo::after {
+  animation-delay: 1.05s;
+}
+
+.clk-ringing-icon {
+  position: relative;
+  z-index: 1;
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--clk-ink-on-accent);
+  background: var(--clk-accent);
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--clk-accent) 42%, transparent);
+  animation: clk-bell-swing 1.8s ease-in-out infinite;
+}
+
+.clk-ringing-icon svg {
+  width: 33px;
+  height: 33px;
+}
+
+.clk-ringing-eyebrow {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--clk-accent);
+}
+
+.clk-ringing-title {
+  margin: 0;
+  max-width: 100%;
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.clk-ringing-time {
+  margin: 2px 0 0;
+  font-size: 46px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.clk-ringing-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--clk-dim);
+}
+
+.clk-ringing-actions {
+  width: min(284px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.clk-ringing-actions .clk-btn {
+  width: 100%;
+  height: 44px;
+}
+
+.clk-sound-btn {
+  color: var(--clk-accent);
+  border-color: color-mix(in srgb, var(--clk-accent) 42%, transparent);
+  background: color-mix(in srgb, var(--clk-accent) 10%, transparent);
+}
+
+/* ---------- Light theme refinements ---------- */
+
+.light .clk-backdrop {
+  background: color-mix(in srgb, #d9ced8 42%, transparent);
+}
+
+.light .clk-dialog {
+  background: #fffaf2f5;
+  box-shadow:
+    0 24px 60px rgba(61, 44, 59, 0.22),
+    inset 0 1px rgba(255, 255, 255, 0.7);
+}
+
+.light .clk-form-error {
+  color: #b32630;
+}
+
+.light .clk-ringing-backdrop {
+  background: color-mix(in srgb, #e4d9df 72%, transparent);
+}
+
+.light .clk-switch::after {
+  background: #fff;
+}
+
+/* ---------- Responsive: the app is a container inside the window ---------- */
+
+@container clk (max-width: 540px) {
+  .clk-clock {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 8px;
+    padding: 4px 0;
+  }
+
+  .clk-dial {
+    width: clamp(118px, 22vh, 168px);
+  }
+
+  .clk-clock-info {
+    align-items: center;
+    text-align: center;
+    gap: 5px;
+  }
+
+  .clk-digital {
+    font-size: clamp(40px, 8vh, 56px);
+  }
+
+  .clk-clock-chips {
+    justify-content: center;
+    margin-top: 2px;
+  }
+
+  .clk-date {
+    font-size: 14px;
+  }
+}
+
+/* Below ~650 px window width four labelled tabs get tight in Japanese and
+   Russian, so switch to icon-only tabs with tooltips/aria labels. */
+@container clk (max-width: 600px) {
+  .clk-tab span {
+    display: none;
+  }
+
+  .clk-tab svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@container clk (max-width: 460px) {
+  .clk-app {
+    padding: 13px 14px 16px;
+    gap: 10px;
+  }
+
+  .clk-settings-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 15px;
+  }
+
+  .clk-tabs {
+    border-radius: 15px;
+  }
+
+  .clk-zone-dialog {
+    gap: 8px;
+    padding: 15px 13px;
+  }
+
+  .clk-zone-footer {
+    gap: 8px;
+  }
+
+  .clk-zone-footer-name {
+    font-size: 12px;
+  }
+
+  .clk-zone-footer > .clk-btn {
+    min-width: 96px;
+    padding: 0 14px;
+  }
+
+  .clk-zone-row {
+    gap: 6px;
+    padding-block: 8px;
+    padding-inline: 8px;
+  }
+
+  .clk-zone-row-side {
+    gap: 5px;
+  }
+
+  .clk-zone-offset {
+    min-width: 61px;
+    padding: 3px 4px;
+    font-size: 9.5px;
+  }
+
+  .clk-zone-time {
+    min-width: 38px;
+    font-size: 13px;
+  }
+
+  .clk-zone-check {
+    width: 16px;
+  }
+
+  .clk-alarm-main {
+    gap: 11px;
+  }
+
+  .clk-alarm {
+    padding-block: 10px;
+    padding-inline: 12px 8px;
+    gap: 6px;
+  }
+
+  .clk-alarm-time {
+    font-size: 26px;
+  }
+
+  .clk-lap {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .clk-lap-total {
+    min-width: 70px;
+    font-size: 12px;
+  }
+
+  .clk-lap-split {
+    font-size: 14px;
+  }
+
+  .clk-lap-badge {
+    display: none;
+  }
+
+  .clk-btn-wide {
+    min-width: 0;
+    flex: 1 1 110px;
+  }
+}
+
+@container clk (max-height: 390px) {
+  .clk-app {
+    padding-top: 11px;
+    gap: 9px;
+  }
+
+  .clk-ring {
+    width: clamp(118px, 25vh, 156px);
+  }
+
+  .clk-timer {
+    gap: 7px;
+  }
+
+  .clk-stopwatch-display {
+    font-size: clamp(40px, 9vh, 56px);
+  }
+
+  .clk-timer-editor {
+    gap: 6px;
+  }
+}
+
+@container clk (max-width: 360px) {
+  .clk-time-input {
+    width: 56px;
+  }
+
+  .clk-days {
+    gap: 4px;
+  }
+
+  .clk-day {
+    height: 34px;
+    font-size: 11px;
+    border-radius: 9px;
+  }
+
+  .clk-time-edit input {
+    width: 74px;
+    height: 52px;
+    font-size: 27px;
+  }
+}
+
+/* ---------- Animation ---------- */
+
+@keyframes clk-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes clk-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+@keyframes clk-lap-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes clk-ring-pulse {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.34);
+    opacity: 0;
+  }
+}
+
+@keyframes clk-bell-swing {
+  0%,
+  46%,
+  100% {
+    transform: rotate(0deg);
+  }
+  8%,
+  24% {
+    transform: rotate(-7deg);
+  }
+  16%,
+  32% {
+    transform: rotate(7deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clk-panel,
+  .clk-backdrop,
+  .clk-dialog,
+  .clk-lap,
+  .clk-ringing-halo::before,
+  .clk-ringing-halo::after,
+  .clk-ringing-icon {
+    animation: none;
+  }
+
+  .clk-app * {
+    transition-duration: 0.01ms !important;
+  }
+}
