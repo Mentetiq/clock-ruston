@@ -158,7 +158,6 @@ The core knows nothing about the browser: `Engine::dispatch` and `Engine::tick` 
 - **Author** - [Yaroslav (synt2x)](https://github.com/synt2x)
 - **Organization** - [@Mentetiq](https://github.com/Mentetiq)
 - **Releases** - [Mentetiq/ruston-clock/releases](https://github.com/Mentetiq/ruston-clock/releases)
-- **Русская страница** - [README.ru.md](README.ru.md)
 - **License** - [MIT](LICENSE)
 
 ---
