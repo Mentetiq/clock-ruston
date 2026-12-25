@@ -3,10 +3,6 @@
 </div>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.ru.md">Русский</a>
-</p>
-
-<p align="center">
   <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=19&pause=1400&color=FFA476&center=true&vCenter=true&width=760&lines=Clock%2C%20timer%2C%20stopwatch%20and%20alarms.;Rust%2C%20Leptos%20and%20WebAssembly.;11%20languages.%20IANA%20time%20zones%20with%20DST.;Every%20second%2C%20visible." alt="Typing SVG" />
 </p>
 
